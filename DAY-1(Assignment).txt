@@ -1,0 +1,744 @@
+====================================================
+C# TRACK - DAY 1 ASSIGNMENT
+====================================================
+
+----------------------------------------------------
+SET 1 - RETAIL ORDER DESK
+----------------------------------------------------
+
+Task 1: Linear Search vs Binary Search (50,000 Orders)
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+
+class Order
+{
+    public int OrderId;
+    public int CustomerId;
+    public double Amount;
+    public DateTime CreatedAt;
+}
+
+class Program1
+{
+    static int LinearSearch(List<Order> list, int targetId)
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i].OrderId == targetId)
+                return i;
+        }
+        return -1;
+    }
+
+    static int BinarySearch(List<Order> list, int targetId)
+    {
+        int low = 0, high = list.Count - 1;
+        while (low <= high)
+        {
+            int mid = (low + high) / 2;
+            if (list[mid].OrderId == targetId)
+                return mid;
+            else if (list[mid].OrderId < targetId)
+                low = mid + 1;
+            else
+                high = mid - 1;
+        }
+        return -1;
+    }
+
+    static void Main()
+    {
+        List<Order> orders = new List<Order>();
+        if (File.Exists("orders.csv"))
+        {
+            var lines = File.ReadAllLines("orders.csv");
+            for (int i = 1; i < lines.Length; i++)
+            {
+                var p = lines[i].Split(',');
+                orders.Add(new Order
+                {
+                    OrderId = int.Parse(p[0]),
+                    CustomerId = int.Parse(p[1]),
+                    Amount = double.Parse(p[2]),
+                    CreatedAt = DateTime.Parse(p[3])
+                });
+            }
+        }
+        else
+        {
+            for (int i = 1; i <= 50000; i++)
+                orders.Add(new Order { OrderId = i, CustomerId = i % 500, Amount = i * 10, CreatedAt = DateTime.Now });
+        }
+
+        Stopwatch sw = Stopwatch.StartNew();
+        LinearSearch(orders, 49999);
+        sw.Stop();
+        Console.WriteLine("Linear Search Ticks: " + sw.ElapsedTicks);
+
+        sw.Restart();
+        BinarySearch(orders, 49999);
+        sw.Stop();
+        Console.WriteLine("Binary Search Ticks: " + sw.ElapsedTicks);
+    }
+}
+
+Observation: Linear search checks one by one O(n), taking ~50,000 steps in worst case. Binary search cuts the search space in half O(log n), taking at most 16 steps.
+
+----------------------------------------------------
+
+Task 2: Bubble Sort O(n^2) vs Merge Sort O(n log n) - Descending
+
+using System;
+using System.Diagnostics;
+
+class Program2
+{
+    static void BubbleSortDesc(double[] arr)
+    {
+        int n = arr.Length;
+        for (int i = 0; i < n - 1; i++)
+        {
+            for (int j = 0; j < n - i - 1; j++)
+            {
+                if (arr[j] < arr[j + 1])
+                {
+                    double temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                }
+            }
+        }
+    }
+
+    static void MergeSortDesc(double[] arr, int left, int right)
+    {
+        if (left >= right) return;
+        int mid = (left + right) / 2;
+        MergeSortDesc(arr, left, mid);
+        MergeSortDesc(arr, mid + 1, right);
+        Merge(arr, left, mid, right);
+    }
+
+    static void Merge(double[] arr, int left, int mid, int right)
+    {
+        double[] temp = new double[right - left + 1];
+        int i = left, j = mid + 1, k = 0;
+        while (i <= mid && j <= right)
+        {
+            if (arr[i] >= arr[j]) temp[k++] = arr[i++];
+            else temp[k++] = arr[j++];
+        }
+        while (i <= mid) temp[k++] = arr[i++];
+        while (j <= right) temp[k++] = arr[j++];
+        for (int x = 0; x < temp.Length; x++) arr[left + x] = temp[x];
+    }
+
+    static void Main()
+    {
+        double[] a1 = new double[10000];
+        double[] a2 = new double[10000];
+        double[] a3 = new double[10000];
+        Random r = new Random();
+        for (int i = 0; i < 10000; i++)
+            a1[i] = a2[i] = a3[i] = r.Next(100, 10000);
+
+        Stopwatch sw = Stopwatch.StartNew();
+        BubbleSortDesc(a1);
+        sw.Stop();
+        Console.WriteLine("Bubble Sort ms: " + sw.ElapsedMilliseconds);
+
+        sw.Restart();
+        MergeSortDesc(a2, 0, a2.Length - 1);
+        sw.Stop();
+        Console.WriteLine("Merge Sort ms: " + sw.ElapsedMilliseconds);
+
+        sw.Restart();
+        Array.Sort(a3);
+        Array.Reverse(a3);
+        sw.Stop();
+        Console.WriteLine("Built-in Sort ms: " + sw.ElapsedMilliseconds);
+    }
+}
+
+First 3 Passes Trace (Bubble Sort Descending on [200, 500, 100, 400]):
+Initial: [200, 500, 100, 400]
+Pass 1: [500, 200, 400, 100]
+Pass 2: [500, 400, 200, 100]
+Pass 3: [500, 400, 200, 100]
+
+----------------------------------------------------
+
+Task 3: Duplicate Order Detection using HashSet
+
+using System;
+using System.Collections.Generic;
+
+class Program3
+{
+    static void Main()
+    {
+        var orders = new List<(int orderId, int custId, double amt, DateTime time)>
+        {
+            (1, 101, 500, new DateTime(2026, 10, 14, 10, 5, 10)),
+            (2, 101, 500, new DateTime(2026, 10, 14, 10, 5, 45)),
+            (3, 102, 750, new DateTime(2026, 10, 14, 10, 6, 12))
+        };
+
+        HashSet<string> seen = new HashSet<string>();
+        foreach (var o in orders)
+        {
+            string key = o.custId + "_" + o.amt + "_" + o.time.ToString("yyyyMMddHHmm");
+            if (!seen.Add(key))
+                Console.WriteLine("Duplicate Order Flagged: " + o.orderId);
+        }
+    }
+}
+
+Complexity: Time Complexity = O(n), Space Complexity = O(n).
+
+----------------------------------------------------
+
+Task 4: Custom Stack (Undo) and Custom Queue (Dispatch)
+
+using System;
+using System.Collections.Generic;
+
+class MyStack
+{
+    string[] items = new string[50];
+    int top = -1;
+    public void Push(string val) { items[++top] = val; }
+    public string Pop() { return top >= 0 ? items[top--] : "Empty"; }
+}
+
+class MyQueue
+{
+    int[] items = new int[50];
+    int front = 0, rear = -1;
+    public void Enqueue(int val) { items[++rear] = val; }
+    public int Dequeue() { return front <= rear ? items[front++] : -1; }
+}
+
+class Program4
+{
+    static void Main()
+    {
+        MyStack undo = new MyStack();
+        undo.Push("Edit Address");
+        undo.Push("Change Qty");
+        Console.WriteLine("Custom Undo: " + undo.Pop());
+
+        MyQueue dispatch = new MyQueue();
+        dispatch.Enqueue(1001);
+        dispatch.Enqueue(1002);
+        Console.WriteLine("Custom Dispatch: " + dispatch.Dequeue());
+
+        Stack<string> builtInStack = new Stack<string>();
+        builtInStack.Push("Edit Address");
+        builtInStack.Push("Change Qty");
+        Console.WriteLine("Built-in Undo: " + builtInStack.Pop());
+
+        Queue<int> builtInQueue = new Queue<int>();
+        builtInQueue.Enqueue(1001);
+        builtInQueue.Enqueue(1002);
+        Console.WriteLine("Built-in Dispatch: " + builtInQueue.Dequeue());
+    }
+}
+
+Comparison: Custom array stack/queue has fixed size unless resized manually, whereas built-in Stack<T> and Queue<T> auto-resize dynamically and handle edge cases safely.
+
+----------------------------------------------------
+
+Task 5: Minimum Coins - Greedy vs Dynamic Programming
+
+using System;
+
+class Program5
+{
+    static int GreedyCoins(int[] coins, int amount)
+    {
+        Array.Sort(coins);
+        Array.Reverse(coins);
+        int count = 0;
+        foreach (int c in coins)
+        {
+            count += amount / c;
+            amount %= c;
+        }
+        return amount == 0 ? count : -1;
+    }
+
+    static int DPCoins(int[] coins, int amount)
+    {
+        int[] dp = new int[amount + 1];
+        for (int i = 1; i <= amount; i++) dp[i] = 99999;
+        dp[0] = 0;
+
+        for (int i = 1; i <= amount; i++)
+        {
+            foreach (int c in coins)
+            {
+                if (i >= c && dp[i - c] + 1 < dp[i])
+                    dp[i] = dp[i - c] + 1;
+            }
+        }
+        return dp[amount] == 99999 ? -1 : dp[amount];
+    }
+
+    static void Main()
+    {
+        int[] standard = { 1, 2, 5, 10, 20, 50, 100 };
+        Console.WriteLine("Greedy (Amount 93): " + GreedyCoins(standard, 93));
+
+        int[] tricky = { 1, 3, 4 };
+        Console.WriteLine("Greedy on {1,3,4} for 6: " + GreedyCoins(tricky, 6));
+        Console.WriteLine("DP on {1,3,4} for 6: " + DPCoins(tricky, 6));
+    }
+}
+
+Note: For denominations {1, 3, 4} and refund 6, Greedy picks 4+1+1 (3 coins), whereas DP finds optimal 3+3 (2 coins).
+
+====================================================
+SET 2 - RETAIL BANKING TRANSACTION REVIEW
+====================================================
+
+Task 1: Binary Search Comparisons (100,000 IDs)
+
+using System;
+
+class BankTask1
+{
+    static int BinarySearchCount(int[] arr, int target, out int comparisons)
+    {
+        comparisons = 0;
+        int low = 0, high = arr.Length - 1;
+        while (low <= high)
+        {
+            comparisons++;
+            int mid = (low + high) / 2;
+            if (arr[mid] == target) return mid;
+            else if (arr[mid] < target) low = mid + 1;
+            else high = mid - 1;
+        }
+        return -1;
+    }
+
+    static void Main()
+    {
+        int[] txns = new int[100000];
+        for (int i = 0; i < txns.Length; i++) txns[i] = i + 1;
+
+        BinarySearchCount(txns, txns[49999], out int best);
+        BinarySearchCount(txns, 73421, out int avg);
+        BinarySearchCount(txns, -1, out int worst);
+
+        Console.WriteLine("Best Comparisons: " + best);
+        Console.WriteLine("Average Comparisons: " + avg);
+        Console.WriteLine("Worst Comparisons: " + worst);
+    }
+}
+
+Comparison: Binary search takes 1 (best), ~16 (average), and 17 (worst) comparisons, while Linear search takes 1, 50,000, and 100,000 comparisons.
+
+----------------------------------------------------
+
+Task 2: Insertion Sort vs Merge Sort (Stability)
+
+using System;
+
+class Txn
+{
+    public string Id;
+    public int Timestamp;
+}
+
+class BankTask2
+{
+    static void InsertionSort(Txn[] arr)
+    {
+        for (int i = 1; i < arr.Length; i++)
+        {
+            Txn key = arr[i];
+            int j = i - 1;
+            while (j >= 0 && arr[j].Timestamp > key.Timestamp)
+            {
+                arr[j + 1] = arr[j];
+                j--;
+            }
+            arr[j + 1] = key;
+        }
+    }
+
+    static void MergeSort(Txn[] arr, int l, int r)
+    {
+        if (l >= r) return;
+        int m = (l + r) / 2;
+        MergeSort(arr, l, m);
+        MergeSort(arr, m + 1, r);
+        Txn[] temp = new Txn[r - l + 1];
+        int i = l, j = m + 1, k = 0;
+        while (i <= m && j <= r)
+        {
+            if (arr[i].Timestamp <= arr[j].Timestamp) temp[k++] = arr[i++];
+            else temp[k++] = arr[j++];
+        }
+        while (i <= m) temp[k++] = arr[i++];
+        while (j <= r) temp[k++] = arr[j++];
+        for (int x = 0; x < temp.Length; x++) arr[l + x] = temp[x];
+    }
+
+    static void Main()
+    {
+        Txn[] list = {
+            new Txn { Id = "T1", Timestamp = 100 },
+            new Txn { Id = "T2", Timestamp = 100 },
+            new Txn { Id = "T3", Timestamp = 90 }
+        };
+        InsertionSort(list);
+        foreach (var t in list) Console.WriteLine(t.Id + " - " + t.Timestamp);
+    }
+}
+
+Stability Note: Both Insertion Sort and Merge Sort are stable, preserving the original relative order of T1 before T2 when timestamps match, which keeps bank statement chronology accurate.
+
+----------------------------------------------------
+
+Task 3: Duplicate Postings within 60 Seconds
+
+using System;
+using System.Collections.Generic;
+
+class BankTask3
+{
+    static void Main()
+    {
+        var txns = new List<(string acc, double amt, string merchant, DateTime time)>
+        {
+            ("A101", 2500, "Amazon", new DateTime(2026, 10, 14, 11, 0, 10)),
+            ("A101", 2500, "Amazon", new DateTime(2026, 10, 14, 11, 0, 40))
+        };
+
+        Dictionary<string, DateTime> lastSeen = new Dictionary<string, DateTime>();
+        foreach (var t in txns)
+        {
+            string key = t.acc + "_" + t.amt + "_" + t.merchant;
+            if (lastSeen.ContainsKey(key) && (t.time - lastSeen[key]).TotalSeconds <= 60)
+                Console.WriteLine("Duplicate Posting Alert: " + key);
+            lastSeen[key] = t.time;
+        }
+    }
+}
+
+Justification: Dictionary gives O(1) average lookup by composite key and stores the exact previous timestamp to verify the 60-second window.
+
+----------------------------------------------------
+
+Task 4: Custom Queue (Backlog) & Custom Stack (Reverse Adjustment)
+
+using System;
+
+class ReviewQueue
+{
+    string[] arr = new string[20];
+    int head = 0, tail = 0;
+    public void Enqueue(string s) { arr[tail++] = s; }
+    public string Dequeue() { return head < tail ? arr[head++] : null; }
+}
+
+class AdjustmentStack
+{
+    string[] arr = new string[20];
+    int top = -1;
+    public void Push(string s) { arr[++top] = s; }
+    public string Pop() { return top >= 0 ? arr[top--] : null; }
+}
+
+class BankTask4
+{
+    static void Main()
+    {
+        ReviewQueue q = new ReviewQueue();
+        q.Enqueue("Case-01");
+        q.Enqueue("Case-02");
+        Console.WriteLine("Next Review: " + q.Dequeue());
+
+        AdjustmentStack st = new AdjustmentStack();
+        st.Push("Fee Waiver +50");
+        st.Push("Interest Adj -20");
+        Console.WriteLine("Reversed: " + st.Pop());
+    }
+}
+
+----------------------------------------------------
+
+Task 5: Divide and Conquer Min & Max vs Brute Force
+
+using System;
+
+class BankTask5
+{
+    static (double min, double max) FindMinMaxDC(double[] arr, int low, int high)
+    {
+        if (low == high) return (arr[low], arr[low]);
+        if (high == low + 1)
+            return arr[low] < arr[high] ? (arr[low], arr[high]) : (arr[high], arr[low]);
+
+        int mid = (low + high) / 2;
+        var left = FindMinMaxDC(arr, low, mid);
+        var right = FindMinMaxDC(arr, mid + 1, high);
+
+        return (Math.Min(left.min, right.min), Math.Max(left.max, right.max));
+    }
+
+    static void Main()
+    {
+        double[] amounts = { 450, 1200, 95, 8900, 310, 5400 };
+        var res = FindMinMaxDC(amounts, 0, amounts.Length - 1);
+        Console.WriteLine("Min: " + res.min + ", Max: " + res.max);
+    }
+}
+
+Comparison: Divide-and-conquer uses ~(3n/2 - 2) comparisons vs (2n - 2) in brute force, though both run in O(n) time.
+
+====================================================
+SET 3 - HOSPITAL APPOINTMENT DESK
+====================================================
+
+Task 1: 1,000 Lookups on 20,000 Patient Records
+
+using System;
+using System.Diagnostics;
+
+class HospitalTask1
+{
+    static int Linear(int[] ids, int target)
+    {
+        for (int i = 0; i < ids.Length; i++)
+            if (ids[i] == target) return i;
+        return -1;
+    }
+
+    static int Binary(int[] ids, int target)
+    {
+        int l = 0, r = ids.Length - 1;
+        while (l <= r)
+        {
+            int m = (l + r) / 2;
+            if (ids[m] == target) return m;
+            if (ids[m] < target) l = m + 1;
+            else r = m - 1;
+        }
+        return -1;
+    }
+
+    static void Main()
+    {
+        int[] patients = new int[20000];
+        for (int i = 0; i < 20000; i++) patients[i] = 1000 + i;
+
+        Stopwatch sw = Stopwatch.StartNew();
+        for (int k = 0; k < 1000; k++) Linear(patients, 20999);
+        sw.Stop();
+        Console.WriteLine("1000 Linear Lookups ms: " + sw.ElapsedMilliseconds);
+
+        sw.Restart();
+        for (int k = 0; k < 1000; k++) Binary(patients, 20999);
+        sw.Stop();
+        Console.WriteLine("1000 Binary Lookups ms: " + sw.ElapsedMilliseconds);
+    }
+}
+
+Result: 1,000 linear lookups do ~20 million checks O(k*n), whereas binary search does ~15,000 checks O(k log n), finishing almost instantly.
+
+----------------------------------------------------
+
+Task 2: Sort by Urgency then Arrival Time (Selection Sort vs Quick Sort)
+
+using System;
+
+class Appt
+{
+    public string Name;
+    public int Urgency;
+    public int Arrival;
+}
+
+class HospitalTask2
+{
+    static int Compare(Appt a, Appt b)
+    {
+        if (a.Urgency != b.Urgency) return a.Urgency.CompareTo(b.Urgency);
+        return a.Arrival.CompareTo(b.Arrival);
+    }
+
+    static int SelectionSort(Appt[] arr)
+    {
+        int swaps = 0;
+        for (int i = 0; i < arr.Length - 1; i++)
+        {
+            int minIdx = i;
+            for (int j = i + 1; j < arr.Length; j++)
+                if (Compare(arr[j], arr[minIdx]) < 0) minIdx = j;
+
+            if (minIdx != i)
+            {
+                var t = arr[i]; arr[i] = arr[minIdx]; arr[minIdx] = t;
+                swaps++;
+            }
+        }
+        return swaps;
+    }
+
+    static void QuickSort(Appt[] arr, int low, int high, ref int swaps)
+    {
+        if (low >= high) return;
+        Appt pivot = arr[high];
+        int i = low - 1;
+        for (int j = low; j < high; j++)
+        {
+            if (Compare(arr[j], pivot) <= 0)
+            {
+                i++;
+                var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+                swaps++;
+            }
+        }
+        var temp = arr[i + 1]; arr[i + 1] = arr[high]; arr[high] = temp;
+        swaps++;
+        int p = i + 1;
+        QuickSort(arr, low, p - 1, ref swaps);
+        QuickSort(arr, p + 1, high, ref swaps);
+    }
+
+    static void Main()
+    {
+        Appt[] a1 = {
+            new Appt { Name = "P1", Urgency = 2, Arrival = 10 },
+            new Appt { Name = "P2", Urgency = 1, Arrival = 15 },
+            new Appt { Name = "P3", Urgency = 1, Arrival = 5 }
+        };
+        Appt[] a2 = (Appt[])a1.Clone();
+
+        Console.WriteLine("Selection Swaps: " + SelectionSort(a1));
+        int qSwaps = 0;
+        QuickSort(a2, 0, a2.Length - 1, ref qSwaps);
+        Console.WriteLine("QuickSort Swaps: " + qSwaps);
+    }
+}
+
+Comparison: Selection sort makes at most O(n) swaps but takes O(n^2) comparisons, while Quick sort runs much faster in O(n log n) average time.
+
+----------------------------------------------------
+
+Task 3: Prevent Double-Booked Slots
+
+using System;
+using System.Collections.Generic;
+
+class HospitalTask3
+{
+    static void Main()
+    {
+        HashSet<string> booked = new HashSet<string>();
+        var requests = new[] { ("P101", "10:00AM"), ("P102", "10:00AM"), ("P101", "10:00AM") };
+
+        foreach (var r in requests)
+        {
+            string key = r.Item1 + "_" + r.Item2;
+            if (!booked.Add(key))
+                Console.WriteLine("Double Booking Blocked: " + key);
+        }
+    }
+}
+
+Note: HashSet checks duplicates in O(1) time. A list scan takes O(n) per booking, making total validation O(n^2) and too slow during peak desk hours.
+
+----------------------------------------------------
+
+Task 4: Walk-in Queue & Recent Patients Stack
+
+using System;
+
+class TokenQueue
+{
+    string[] q = new string[30];
+    int f = 0, r = 0;
+    public void Enqueue(string p) { q[r++] = p; }
+    public string Dequeue() { return f < r ? q[f++] : null; }
+}
+
+class HistoryStack
+{
+    string[] s = new string[30];
+    int top = -1;
+    public void Push(string p) { s[++top] = p; }
+    public string Pop() { return top >= 0 ? s[top--] : null; }
+}
+
+class HospitalTask4
+{
+    static void Main()
+    {
+        TokenQueue walkIn = new TokenQueue();
+        walkIn.Enqueue("Token-1");
+        walkIn.Enqueue("Token-2");
+        Console.WriteLine("Serving: " + walkIn.Dequeue());
+
+        HistoryStack recent = new HistoryStack();
+        recent.Push("Patient-A");
+        recent.Push("Patient-B");
+        Console.WriteLine("Last Viewed: " + recent.Pop());
+    }
+}
+
+----------------------------------------------------
+
+Task 5: Max Non-Overlapping Appointments (DP vs Greedy)
+
+using System;
+
+class Slot
+{
+    public int Start, End;
+}
+
+class HospitalTask5
+{
+    static int MaxAppointmentsDP(Slot[] slots)
+    {
+        Array.Sort(slots, (a, b) => a.End.CompareTo(b.End));
+        int n = slots.Length;
+        int[] dp = new int[n];
+        dp[0] = 1;
+
+        for (int i = 1; i < n; i++)
+        {
+            int include = 1;
+            for (int j = i - 1; j >= 0; j--)
+            {
+                if (slots[j].End <= slots[i].Start)
+                {
+                    include += dp[j];
+                    break;
+                }
+            }
+            dp[i] = Math.Max(dp[i - 1], include);
+        }
+        return dp[n - 1];
+    }
+
+    static void Main()
+    {
+        Slot[] slots = {
+            new Slot { Start = 9, End = 12 },
+            new Slot { Start = 10, End = 11 },
+            new Slot { Start = 11, End = 13 }
+        };
+        Console.WriteLine("Max Appointments (DP): " + MaxAppointmentsDP(slots));
+    }
+}
+
+Comparison: Greedy by shortest duration or earliest start can pick a slot that overlaps two valid appointments (e.g., picking 9-12 blocks both 10-11 and 11-13), whereas DP evaluates all compatible subproblems to guarantee the maximum count.
