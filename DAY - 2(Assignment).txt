@@ -1,0 +1,177 @@
+SET 1
+
+1.
+Insert(root, val):
+  if root == null return Node(val)
+  if val < root.val: root.left = Insert(root.left, val)
+  else: root.right = Insert(root.right, val)
+  return root
+
+Search(root, val):
+  if root == null or root.val == val return root != null
+  return val < root.val ? Search(root.left, val) : Search(root.right, val)
+
+Inorder(root):
+  if root == null return
+  Inorder(root.left); print(root.val); Inorder(root.right)
+
+Preorder(root):
+  if root == null return
+  print(root.val); Preorder(root.left); Preorder(root.right)
+
+Postorder(root):
+  if root == null return
+  Postorder(root.left); Postorder(root.right); print(root.val)
+
+2.
+Put(sku, name):
+  idx = Hash(sku) % size
+  append (sku, name) to bucket[idx]
+
+Get(sku):
+  idx = Hash(sku) % size
+  search sku in bucket[idx]
+
+3.
+TopoSort(graph):
+  compute indegree; push indegree 0 nodes to Queue
+  while Queue not empty:
+    u = pop(); print(u)
+    for v in graph[u]:
+      indegree[v]--; if indegree[v] == 0 push(v)
+
+CycleCheck(u):
+  mark u VISITING
+  for v in graph[u]:
+    if v is VISITING return true
+    if v is UNVISITED and CycleCheck(v) return true
+  mark u VISITED; return false
+
+4.
+BusiestWindow(rpm[], k=180):
+  sum = sum(rpm[0..179]); maxSum = sum
+  for i = 180 to 1439:
+    sum = sum + rpm[i] - rpm[i-180]
+    maxSum = max(maxSum, sum)
+  return maxSum
+
+5.
+FindPairs(orders[], target):
+  l = 0, r = n - 1
+  while l < r:
+    s = orders[l] + orders[r]
+    if s == target: print(orders[l], orders[r]); l++; r--
+    elif s < target: l++
+    else: r--
+
+
+SET 2
+
+1.
+Insert(node, id):
+  if node == null return Node(id)
+  if id < node.id: node.left = Insert(node.left, id)
+  else: node.right = Insert(node.right, id)
+  return node
+
+Search(node, id):
+  while node != null:
+    if node.id == id return true
+    node = id < node.id ? node.left : node.right
+  return false
+
+Inorder(node):
+  if node == null return
+  Inorder(node.left); print(node.id); Inorder(node.right)
+
+2.
+DetectDuplicates(claims[]):
+  seen = empty HashSet
+  for c in claims:
+    key = trim(upper(c.policy)) + "|" + trim(c.date)
+    if key in seen: print("Duplicate", c)
+    else: seen.add(key)
+
+3.
+ShortestPath(start, end):
+  push [start] to Queue; mark start visited
+  while Queue not empty:
+    path = pop(); curr = path.last
+    if curr == end return path
+    for nxt in graph[curr]:
+      if nxt not visited: mark visited; push(path + [nxt])
+
+LoopCheck(u):
+  mark u VISITING
+  for v in graph[u]:
+    if v is VISITING return true
+    if v is UNVISITED and LoopCheck(v) return true
+  mark u VISITED; return false
+
+4.
+LongestSpike(claims[]):
+  l = 0, maxLen = 0
+  for r = 0 to n - 1:
+    if claims[r] <= 100: l = r + 1
+    else: maxLen = max(maxLen, r - l + 1)
+  return maxLen
+
+5.
+Merge(A[], B[]):
+  i = 0, j = 0, res = []
+  while i < len(A) and j < len(B):
+    if A[i] <= B[j]: res.add(A[i++])
+    else: res.add(B[j++])
+  add remaining of A and B to res
+  return res
+
+
+SET 3
+
+1.
+Insert(node, code):
+  if node == null return Node(code)
+  if code < node.code: node.left = Insert(node.left, code)
+  else: node.right = Insert(node.right, code)
+  return node
+
+Height(node):
+  if node == null return -1
+  return 1 + max(Height(node.left), Height(node.right))
+
+2.
+CheckScans(scans[]):
+  map = HashMap<ParcelId, HashSet<Hub>>
+  for (pkg, hub) in scans:
+    if hub in map[pkg]: print("Double Scan", pkg, hub)
+    else: map[pkg].add(hub)
+
+3.
+FewestHopsBFS(src, dest):
+  push [src] to Queue; mark src visited
+  while Queue not empty:
+    path = pop(); u = path.last
+    if u == dest return path
+    for v in adj[u]:
+      if v not visited: mark visited; push(path + [v])
+
+ReachableDFS(depot):
+  mark depot visited; print(depot)
+  for v in adj[depot]:
+    if v not visited: ReachableDFS(v)
+
+4.
+MaxAvg4Hr(hourly[]):
+  sum = sum(hourly[0..3]); maxSum = sum
+  for i = 4 to n - 1:
+    sum = sum + hourly[i] - hourly[i-4]
+    maxSum = max(maxSum, sum)
+  return maxSum / 4.0
+
+5.
+IsPalindrome(route):
+  s = uppercase alphanumeric chars from route
+  l = 0, r = len(s) - 1
+  while l < r:
+    if s[l++] != s[r--] return false
+  return true
