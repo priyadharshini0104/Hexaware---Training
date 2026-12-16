@@ -1,0 +1,164 @@
+SET 1
+
+1.
+Product Vision: For busy local shoppers who want fresh groceries without store queues, our grocery app provides fast browsing, easy checkout, and live delivery tracking.
+Scrum Roles & Anti-Patterns:
+- Product Owner: Maximizes product value. Anti-pattern: Writing technical tasks instead of business user stories.
+- Scrum Master: Facilitates Scrum and removes blockers. Anti-pattern: Acting like a traditional boss assigning daily tasks.
+- Developers: Build and test increments. Anti-pattern: Skipping testing or working in isolated silos.
+
+2.
+Epic 1: Browse & Search
+US1: As a customer, I want to filter groceries by category so that I can find items fast. (Must Have, 3 pts)
+US2: As a customer, I want to search items by name so that I can locate specific products. (Must Have, 2 pts)
+US3: As a customer, I want to see product stock status so that I do not order unavailable items. (Must Have, 2 pts)
+US4: As a customer, I want to view item nutrition details so that I can make healthy choices. (Could Have, 2 pts)
+
+Epic 2: Cart & Checkout
+US5: As a customer, I want to add/remove items in my cart so that I can adjust quantities. (Must Have, 3 pts)
+US6: As a customer, I want to apply promo codes so that I can get discounts. (Should Have, 3 pts)
+US7: As a customer, I want to pay via UPI or card so that I can complete my order securely. (Must Have, 5 pts)
+US8: As a customer, I want to save my delivery address so that future checkouts are faster. (Should Have, 2 pts)
+
+Epic 3: Delivery Tracking
+US9: As a customer, I want to choose a delivery time slot so that I receive groceries when home. (Must Have, 3 pts)
+US10: As a customer, I want to see live order status so that I know when my delivery arrives. (Must Have, 5 pts)
+US11: As a customer, I want to call the delivery partner so that I can share gate directions. (Should Have, 2 pts)
+US12: As a customer, I want to rate my delivery experience so that service quality improves. (Could Have, 1 pt)
+
+3.
+INVEST Check & Rewrites:
+- US1–US12 pass Independent, Negotiable, Valuable, Estimable, Small, Testable.
+- Failed Story 1 (Before): "As a user, I want fast checkout." (Not Testable/Small) -> Rewritten (US7): "As a customer, I want to pay via UPI or card so that I can complete my order securely."
+- Failed Story 2 (Before): "As a user, I want delivery features." (Too large/Not Estimable) -> Rewritten (US10): "As a customer, I want to see live order status so that I know when my delivery arrives."
+
+4.
+Acceptance Criteria (Given/When/Then):
+- US2: Given I am on the home screen, When I search "Milk", Then matching milk products appear.
+- US3: Given an item has 0 stock, When I open its page, Then "Out of Stock" is shown and Add button is disabled.
+- US5: Given I have 1 apple in cart, When I click "+", Then quantity updates to 2 and total recalculates.
+- US7 (Negative): Given I enter an invalid UPI ID, When I click Pay, Then payment fails with "Invalid UPI ID" message.
+- US10: Given my order is dispatched, When I open Track Order, Then status shows "Out for Delivery".
+
+5.
+Reference Story: US2 (Search by name = 2 pts) chosen as baseline because it has clear UI + simple DB query; complex payment/live tracking are scaled to 5 pts relative to it.
+
+6.
+JIRA Board Columns: To Do | In Progress | In Review | Done
+DoR: Story has clear acceptance criteria, story points estimated, dependencies resolved.
+DoD: Code reviewed, unit tests passed, acceptance criteria verified, deployed to staging.
+
+
+SET 2
+
+1.
+Product Vision: For policyholders needing hassle-free claims, the portal enables online claim filing, document uploads, and real-time settlement tracking.
+Waterfall vs Agile: Waterfall locks scope upfront and delivers only at the end, risking late rework if claim rules change. Agile delivers working features in short 2-week sprints, allowing early customer feedback and quick regulatory updates.
+
+2.
+Epic 1: Claim Registration
+US1: As a policyholder, I want to select my active policy so that I start a claim quickly. (2 pts)
+US2: As a policyholder, I want to enter incident date and details so that the insurer records my claim. (3 pts)
+US3: As a policyholder, I want to receive a unique claim ID so that I can reference my case. (2 pts)
+
+Epic 2: Document Upload
+US4: As a policyholder, I want to upload PDF/JPG bills so that I provide claim proof. (5 pts)
+US5: As a policyholder, I want to preview uploaded files so that I confirm clarity before submitting. (2 pts)
+US6: As a policyholder, I want to delete/replace a wrong file so that my submission stays accurate. (2 pts)
+
+Epic 3: Claim Tracking
+US7: As a policyholder, I want to view current claim stage so that I know review progress. (3 pts)
+US8: As a policyholder, I want to see surveyor remarks so that I know if extra info is needed. (3 pts)
+US9: As a policyholder, I want to download my claim summary PDF so that I keep personal records. (3 pts)
+
+Epic 4: Settlement Notifications
+US10: As a policyholder, I want SMS/email alerts on stage changes so that I stay updated. (5 pts)
+US11: As a policyholder, I want to view approved payout breakup so that I understand deductions. (3 pts)
+US12: As a policyholder, I want to submit bank details for payout so that funds transfer directly. (3 pts)
+
+3.
+INVEST & Vertical Split:
+- Original large story (13 pts): "As a user, I want to upload, validate, and preview all claim documents."
+- Vertically Split into end-to-end slices: US4 (Upload PDF/JPG = 5 pts), US5 (Preview file = 2 pts), US6 (Replace wrong file = 2 pts).
+
+4.
+Acceptance Criteria (Claim Registration):
+- US1: Given I am logged in, When I click New Claim, Then my active policies are listed.
+- US2: Given valid incident details, When I click Submit, Then the claim is saved in "Submitted" state.
+- US2 (Validation Failure): Given incident date is in the future, When I click Submit, Then error "Incident date cannot be future" appears.
+- US3: Given a claim is submitted, When confirmation loads, Then a unique Claim ID is displayed.
+
+5.
+Planning Poker & Total Size:
+- Outlier Discussion: US4 (Document Upload) had estimates of 3 and 8 due to file-virus scanning; team agreed on 5 pts after clarifying size/type limits.
+- Total Backlog Size = 36 Story Points.
+
+6.
+JIRA Setup: Project "Claims Portal", Columns: To Do, In Progress, In Review, Done.
+Roles/Events/Artifacts Note: PO manages Backlog, SM facilitates Sprint Planning/Daily Scrum/Review/Retro, Developers deliver Increment; DoD attached to all stories.
+
+
+SET 3
+
+1.
+Product Vision: For patients seeking quick hospital visits, the mobile app simplifies booking, rescheduling, and cancelling doctor appointments with automated reminders.
+Stakeholder Mapping:
+- Hospital Operations Head -> Product Owner
+- Agile Coach -> Scrum Master
+- Mobile & Backend Engineers -> Developers
+- Patients & Receptionists -> Customer
+
+2.
+Epic 1: Booking
+US1: As a patient, I want to search doctors by specialty so that I find the right specialist. (2 pts, High Value/Low Effort)
+US2: As a patient, I want to view available time slots so that I pick a convenient time. (3 pts, High Value/Low Effort)
+US3: As a patient, I want to book an appointment slot so that my visit is confirmed. (5 pts, High Value/Med Effort)
+
+Epic 2: Rescheduling & Cancellation
+US4: As a patient, I want to reschedule my appointment so that I adjust to plan changes. (3 pts, High Value/Low Effort)
+US5: As a patient, I want to cancel my appointment so that the slot opens for others. (2 pts, High Value/Low Effort)
+US6: As a patient, I want instant refund status on cancellation so that I trust the billing process. (5 pts, Med Value/Med Effort)
+
+Epic 3: Reminders
+US7: As a patient, I want a reminder 24 hours before my visit so that I do not miss it. (3 pts, High Value/Low Effort)
+US8: As a patient, I want to mute/customize alerts so that I control notifications. (2 pts, Low Value/Low Effort)
+US9: As a patient, I want hospital map directions in the reminder so that I arrive on time. (2 pts, Med Value/Low Effort)
+
+Epic 4: Doctor Schedule Management
+US10: As a doctor, I want to set my weekly clinic hours so that patients see accurate slots. (3 pts, High Value/Low Effort)
+US11: As a doctor, I want to block leave dates so that no bookings occur when away. (2 pts, High Value/Low Effort)
+US12: As a doctor, I want to view my daily patient list so that I prepare for consultations. (2 pts, High Value/Low Effort)
+
+3.
+INVEST Rewrites:
+- Non-Independent Story (Before): "As a patient, I want to book and reschedule slots together." -> Split into independent US3 (Book) and US4 (Reschedule).
+- Non-Testable Story (Before): "As a patient, I want good reminders." -> Rewritten (US7): "As a patient, I want a reminder 24 hours before my visit so that I do not miss it."
+
+4.
+Acceptance Criteria (Booking & Cancellation):
+- US3: Given an open slot, When I confirm booking, Then booking succeeds and slot status changes to "Booked".
+- US3 (Slot Already Taken): Given another patient just booked the slot, When I tap Confirm, Then "Slot already taken, please choose another" displays.
+- US5: Given an upcoming appointment, When I tap Cancel and confirm, Then appointment is cancelled and slot becomes "Available".
+
+5.
+Prioritisation & Story Points vs Hours:
+- Top Priority (High Value / Low Effort): US1, US2, US5, US10, US11, US12.
+- Story Point vs Hour: Hours measure exact clock time (which varies by developer speed), whereas Story Points measure relative effort, complexity, and risk consistently across the team.
+
+6.
+JIRA Board Columns: To Do | In Progress | In Review | Done
+DoR Checklist (6 items):
+1. User story follows As a/I want/So that format.
+2. Acceptance criteria written in Given/When/Then.
+3. Story estimated in Fibonacci points.
+4. Dependencies identified and cleared.
+5. UI wireframes attached (if applicable).
+6. Story small enough to finish in one sprint.
+
+DoD Checklist (6 items):
+1. Code completed and pushed to repository.
+2. Peer code review approved.
+3. Unit and integration tests passed.
+4. All acceptance criteria verified by QA.
+5. No critical or high-severity bugs open.
+6. Product Owner accepted the increment.
