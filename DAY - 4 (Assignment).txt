@@ -1,0 +1,133 @@
+SET 1
+
+1.
+Average Velocity: (21 + 24 + 23) / 3 = 22.67 -> 23 Story Points.
+Selected Sprint Backlog (23 pts):
+- US1: Add money via UPI (8 pts)
+- US2: Peer-to-peer wallet transfer (5 pts)
+- US3: View transaction history (5 pts)
+- US4: Set daily spend limit (5 pts)
+Sprint Goal: Enable secure wallet top-ups, P2P transfers, and transaction visibility with 100% payment validation by Day 10.
+
+2.
+Task Breakdown (Hour Estimates):
+- US1 (Add money via UPI): Design UPI UI (4h), Integrate UPI API (8h), Unit tests (4h).
+- US2 (P2P transfer): Balance check logic (4h), Transfer endpoint (6h), QA verification (3h).
+- US3 (Transaction history): DB query & pagination (4h), History screen UI (4h), Edge-case testing (2h).
+Board Columns: To Do | In Progress | In Review | Done.
+
+3.
+Day 3 Daily Stand-up:
+- Dev 1: Yesterday completed UPI UI; Today starting UPI API integration; Impediment: None.
+- Dev 2: Yesterday wrote balance validation; Today building P2P transfer API; Impediment: Waiting on sandbox API key.
+- Dev 3: Yesterday set up DB schema; Today building transaction history query; Impediment: None.
+
+4.
+Mid-Sprint Scope Change (Day 4):
+- Added: Refund-to-wallet story (5 pts).
+- Removed: US4 Set daily spend limit (5 pts, lowest priority, not yet started).
+- Decision Maker: Product Owner (in consultation with the Developers to keep total points at 23 and protect the Sprint Goal).
+
+5.
+10-Day Sprint Burndown (23 pts total):
+Day 1: 23 | Day 2: 21 | Day 3: 18 | Day 4: 18 | Day 5: 15 | Day 6: 12 | Day 7: 9 | Day 8: 5 | Day 9: 2 | Day 10: 0.
+Trend Interpretation: Flat line on Day 4 reflects mid-sprint scope swap and sandbox blocker; steady downward slope from Day 5 onward shows healthy recovery to 0 remaining points.
+
+6.
+Retrospective:
+- Went Well: Quick mid-sprint re-prioritisation; strong peer code reviews.
+- To Improve: Third-party sandbox keys were delayed until Day 4.
+- Action Items: 1) DevOps Lead to verify all sandbox credentials 2 days before Sprint Planning. 2) QA Lead to automate regression smoke tests by next sprint.
+DoD to CI/CD Pipeline Mapping:
+- Build: Code compiles cleanly with zero warnings -> Maps to DoD "Code complete".
+- Test: Automated unit & integration tests pass (>=80% coverage) -> Maps to DoD "All tests passed".
+- Review: Pull Request peer-approved & static scan clean -> Maps to DoD "Peer review done".
+- Merge: Merged to main & deployed to staging -> Maps to DoD "PO acceptance ready".
+
+
+SET 2
+
+1.
+Capacity Calculation:
+- 6 members x 8 days x 8 hrs/day x 70% focus factor = 268.8 ideal hours (~27 Story Points committed based on ~10 hrs/point).
+
+2.
+Sprint Goal: Deliver a seamless online web check-in and seat selection flow with automated boarding pass generation.
+Selected Stories & DoR Check:
+- US1: PNR & Last Name lookup (5 pts) -> DoR: Clear GWT criteria, API schema ready, estimated.
+- US2: Interactive seat map selection (8 pts) -> DoR: UI wireframe attached, sized, no blockers.
+- US3: Paid seat upgrade via payment gateway (8 pts) -> DoR: Acceptance criteria defined, sandbox access listed.
+- US4: Download PDF boarding pass (5 pts) -> DoR: Template approved, dependencies cleared.
+
+3.
+Impediment Log:
+- Description: Payment-gateway sandbox unavailable mid-sprint for US3 (seat upgrade).
+- Impact: Blocks 8 story points (US3 testing and integration).
+- Owner: Scrum Master.
+- Escalation Path: Payment Vendor Support -> Engineering Manager -> Release Director (if unresolved in 24h).
+- Expected Resolution: Within 24 hours.
+- SM Action: Contacts vendor immediately, arranges mock stub service so developers can continue coding unblocked, and shifts team focus to US1, US2, and US4.
+
+4.
+Backlog Refinement (Top 5 Next Sprint Stories):
+- Oversized Story (13 pts): "As a passenger, I want to add baggage, meals, and priority boarding during check-in."
+- Vertically Split & Re-estimated:
+  1) Add extra check-in baggage (5 pts)
+  2) Pre-book in-flight meals (3 pts)
+  3) Add priority boarding pass (3 pts)
+  4) Auto-upgrade frequent flyers (5 pts)
+  5) Send SMS boarding pass link (3 pts)
+
+5.
+Sprint Review Agenda & Demo Script:
+- Agenda: 1) Welcome & Sprint Goal recap (5m), 2) Live demo of Done stories (20m), 3) Stakeholder feedback & backlog review (15m).
+- Demo Script: Enter valid PNR -> Verify passenger details load -> Select standard seat -> Confirm seat locks -> Generate & download PDF boarding pass (verify all Given/When/Then criteria).
+
+6.
+Async Written Stand-up (IST & EST Distributed Team):
+- Dev A (IST): Yesterday finished PNR lookup API; Today connecting frontend; Blockers: None.
+- Dev B (EST): Yesterday built seat map UI; Today writing unit tests; Blockers: Need mock response for seat upgrade.
+Comparison with Live Stand-up: Async stand-up removes timezone overlap issues and creates a written audit trail, whereas live stand-up enables faster real-time brainstorming and immediate blocker resolution.
+
+
+SET 3
+
+1.
+Sprint Plan (Velocity = 30 pts):
+- US1: Course video player & progress tracking (8 pts)
+- US2: Module quiz submission & auto-grading (8 pts)
+- US3: Course completion status calculation (5 pts)
+- US4: Bookmark lesson notes (5 pts)
+- US5: Dark mode UI toggle (3 pts)
+Total = 29 pts (within 30-pt velocity).
+Sprint Goal: Complete core lesson playback, quiz grading, and progress tracking for course learners.
+
+2.
+Scope Change Impact Analysis (Day 6 - Certificate Download = 5 pts):
+- Swapped Out: US4 Bookmark notes (5 pts, not started) & US5 Dark mode (3 pts, optional) removed from sprint.
+- What Must Wait: Advanced PDF custom templates moved to next sprint backlog.
+- Sprint Goal Protection: Core stories (US1, US2, US3) remain untouched so main learning workflow still ships on time.
+
+3.
+Stand-up Statement & SM Follow-up:
+- Developer: "Yesterday I finished the certificate UI layout; Today I am blocked on generating the PDF because the backend API contract is missing."
+- Scrum Master Follow-up: Immediately schedules a 15-minute alignment call between the frontend and backend developers to finalize the JSON API contract within 2 hours and logs it on the impediment board.
+
+4.
+Velocity Calculation (Partially Done Work):
+- Completed Stories: US1 (8) + US2 (8) + US3 (5) + Certificate Download (5) = 26 Story Points.
+- Partially Done Story (80% done, 5 pts): Counted as 0 Story Points in this sprint's velocity because Scrum follows a strict binary Done rule; remaining 20% moves back to Product Backlog.
+
+5.
+Start-Stop-Continue Retrospective & SMART Actions:
+- Start: Finalizing API contracts during Backlog Refinement before sprint start.
+- Stop: Accepting mid-sprint scope additions without swapping equal points.
+- Continue: Daily 15-minute blocker check-ins.
+SMART Action Items:
+1) Tech Lead to publish API contracts for all sprint stories 2 days before Sprint 5 Planning.
+2) PO to enforce a strict 1-for-1 point swap rule for any urgent mid-sprint request starting next sprint.
+3) QA Engineer to achieve 85% unit test coverage on new modules by the end of Sprint 5.
+
+6.
+How Automation Supports Definition of Done:
+Automated linting enforces coding standards on every commit, unit tests verify business logic without manual regression delays, and the CI/CD pipeline automatically blocks broken builds from merging—ensuring every increment consistently meets DoD quality criteria before release.
