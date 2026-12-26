@@ -1,0 +1,378 @@
+-- SET 1: LOGISTICS SHIPMENT ANALYSIS
+
+SELECT
+    s.shipment_id,
+    c.carrier_name,
+    DATEDIFF(DAY, s.promised_date, s.delivered_date) AS delay_days
+FROM shipments s
+INNER JOIN carriers c ON s.carrier_id = c.carrier_id
+WHERE DATEDIFF(DAY, s.promised_date, s.delivered_date) > 2;
+
+SELECT
+    h.hub_id,
+    h.hub_name
+FROM hubs h
+LEFT JOIN shipments s ON h.hub_id = s.origin_hub_id
+WHERE s.shipment_id IS NULL;
+
+SELECT
+    e.employee_id,
+    e.employee_name,
+    m.employee_name AS supervisor_name
+FROM employees e
+LEFT JOIN employees m ON e.supervisor_id = m.employee_id;
+
+SELECT
+    s.shipment_id,
+    h.hub_name AS origin_hub,
+    de.event_status
+FROM shipments s
+FULL OUTER JOIN hubs h ON s.origin_hub_id = h.hub_id
+FULL OUTER JOIN delivery_events de ON s.shipment_id = de.shipment_id;
+
+SELECT
+    c.carrier_id,
+    c.carrier_name
+FROM carriers c
+WHERE EXISTS (
+    SELECT 1
+    FROM shipments s
+    WHERE s.carrier_id = c.carrier_id
+      AND DATEDIFF(DAY, s.promised_date, s.delivered_date) > (
+          SELECT AVG(CAST(DATEDIFF(DAY, promised_date, delivered_date) AS FLOAT))
+          FROM shipments
+          WHERE delivered_date IS NOT NULL
+      )
+);
+
+SELECT
+    c.carrier_id,
+    c.carrier_name
+FROM carriers c
+WHERE (
+    SELECT AVG(CAST(DATEDIFF(DAY, s.promised_date, s.delivered_date) AS FLOAT))
+    FROM shipments s
+    WHERE s.carrier_id = c.carrier_id
+) > ANY (
+    SELECT AVG(CAST(DATEDIFF(DAY, s2.promised_date, s2.delivered_date) AS FLOAT))
+    FROM shipments s2
+    GROUP BY s2.carrier_id
+);
+
+SELECT
+    c.carrier_id,
+    c.carrier_name
+FROM carriers c
+WHERE (
+    SELECT AVG(CAST(DATEDIFF(DAY, s.promised_date, s.delivered_date) AS FLOAT))
+    FROM shipments s
+    WHERE s.carrier_id = c.carrier_id
+) >= ALL (
+    SELECT AVG(CAST(DATEDIFF(DAY, s2.promised_date, s2.delivered_date) AS FLOAT))
+    FROM shipments s2
+    GROUP BY s2.carrier_id
+);
+
+SELECT origin_hub_id AS hub_id
+FROM shipments
+WHERE ship_date >= '2026-10-01' AND ship_date < '2026-11-01'
+UNION
+SELECT origin_hub_id AS hub_id
+FROM shipments
+WHERE ship_date >= '2026-11-01' AND ship_date < '2026-12-01';
+
+SELECT origin_hub_id AS hub_id
+FROM shipments
+WHERE ship_date >= '2026-10-01' AND ship_date < '2026-11-01'
+INTERSECT
+SELECT origin_hub_id AS hub_id
+FROM shipments
+WHERE ship_date >= '2026-11-01' AND ship_date < '2026-12-01';
+
+SELECT origin_hub_id AS hub_id
+FROM shipments
+WHERE ship_date >= '2026-10-01' AND ship_date < '2026-11-01'
+EXCEPT
+SELECT origin_hub_id AS hub_id
+FROM shipments
+WHERE ship_date >= '2026-11-01' AND ship_date < '2026-12-01';
+
+SELECT
+    c.region_name,
+    c.carrier_id,
+    c.carrier_name,
+    COUNT(s.shipment_id) AS total_shipments,
+    RANK() OVER (PARTITION BY c.region_name ORDER BY COUNT(s.shipment_id) DESC) AS rank_val,
+    DENSE_RANK() OVER (PARTITION BY c.region_name ORDER BY COUNT(s.shipment_id) DESC) AS dense_rank_val,
+    NTILE(4) OVER (PARTITION BY c.region_name ORDER BY COUNT(s.shipment_id) DESC) AS quartile_bucket
+FROM carriers c
+LEFT JOIN shipments s ON c.carrier_id = s.carrier_id
+GROUP BY c.region_name, c.carrier_id, c.carrier_name;
+
+WITH HubChain AS (
+    SELECT
+        r.from_hub_id,
+        r.to_hub_id,
+        CAST(r.from_hub_id AS VARCHAR(500)) + ' -> ' + CAST(r.to_hub_id AS VARCHAR(500)) AS route_path,
+        1 AS hop_level
+    FROM hub_routes r
+    WHERE r.from_hub_id = 1
+    UNION ALL
+    SELECT
+        r.from_hub_id,
+        r.to_hub_id,
+        hc.route_path + ' -> ' + CAST(r.to_hub_id AS VARCHAR(500)),
+        hc.hop_level + 1
+    FROM hub_routes r
+    INNER JOIN HubChain hc ON r.from_hub_id = hc.to_hub_id
+    WHERE hc.hop_level < 10
+)
+SELECT from_hub_id, to_hub_id, route_path, hop_level
+FROM HubChain;
+
+WITH DelayedShipments AS (
+    SELECT shipment_id, carrier_id, DATEDIFF(DAY, promised_date, delivered_date) AS delay_days
+    FROM shipments
+    WHERE DATEDIFF(DAY, promised_date, delivered_date) > 2
+)
+SELECT ds.shipment_id, c.carrier_name, ds.delay_days
+FROM DelayedShipments ds
+JOIN carriers c ON ds.carrier_id = c.carrier_id;
+
+WITH InactiveHubs AS (
+    SELECT hub_id, hub_name
+    FROM hubs
+    WHERE hub_id NOT IN (SELECT DISTINCT origin_hub_id FROM shipments WHERE origin_hub_id IS NOT NULL)
+)
+SELECT hub_id, hub_name FROM InactiveHubs;
+
+WITH CarrierCounts AS (
+    SELECT carrier_id, COUNT(*) AS cnt
+    FROM shipments
+    GROUP BY carrier_id
+)
+SELECT c.carrier_name, cc.cnt
+FROM CarrierCounts cc
+JOIN carriers c ON cc.carrier_id = c.carrier_id;
+
+
+-- SET 2: BANK LOAN PORTFOLIO
+
+SELECT
+    loan_id,
+    customer_id,
+    overdue_instalments
+FROM loans
+WHERE overdue_instalments > 3;
+
+SELECT
+    customer_id,
+    COUNT(DISTINCT branch_id) AS branch_count
+FROM loans
+GROUP BY customer_id
+HAVING COUNT(DISTINCT branch_id) > 1;
+
+SELECT DISTINCT
+    g.guarantor_customer_id AS customer_id
+FROM loan_guarantors g
+INNER JOIN loans l ON g.guarantor_customer_id = l.customer_id;
+
+SELECT
+    b.branch_id,
+    b.branch_name
+FROM branches b
+LEFT JOIN loans l ON b.branch_id = l.branch_id
+WHERE l.loan_id IS NULL;
+
+SELECT
+    l.loan_id,
+    l.customer_id,
+    l.branch_id,
+    l.principal_amount
+FROM loans l
+WHERE l.principal_amount > (
+    SELECT AVG(l2.principal_amount)
+    FROM loans l2
+    WHERE l2.branch_id = l.branch_id
+);
+
+SELECT
+    c.customer_id,
+    c.full_name
+FROM customers c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM loans l
+    JOIN repayments r ON l.loan_id = r.loan_id
+    WHERE l.customer_id = c.customer_id
+      AND r.payment_date >= DATEADD(DAY, -90, GETDATE())
+);
+
+SELECT
+    loan_id,
+    payment_date,
+    amount_paid,
+    SUM(amount_paid) OVER (PARTITION BY loan_id ORDER BY payment_date ROWS UNBOUNDED PRECEDING) AS running_total,
+    DATEDIFF(DAY, LAG(payment_date) OVER (PARTITION BY loan_id ORDER BY payment_date), payment_date) AS days_since_prev,
+    DATEDIFF(DAY, payment_date, LEAD(payment_date) OVER (PARTITION BY loan_id ORDER BY payment_date)) AS days_to_next
+FROM repayments;
+
+SELECT
+    l.loan_id,
+    l.customer_id,
+    l.loan_start_date,
+    FIRST_VALUE(l.loan_start_date) OVER (PARTITION BY l.customer_id ORDER BY l.loan_start_date) AS first_loan_date,
+    AVG(r.amount_paid) OVER (
+        PARTITION BY l.customer_id
+        ORDER BY r.payment_date
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ) AS moving_avg_3_repayments
+FROM loans l
+LEFT JOIN repayments r ON l.loan_id = r.loan_id;
+
+WITH GuarantorChain AS (
+    SELECT
+        loan_id,
+        customer_id AS borrower_id,
+        guarantor_customer_id,
+        1 AS depth_level
+    FROM loan_guarantors
+    UNION ALL
+    SELECT
+        lg.loan_id,
+        gc.guarantor_customer_id,
+        lg.guarantor_customer_id,
+        gc.depth_level + 1
+    FROM loan_guarantors lg
+    INNER JOIN GuarantorChain gc ON lg.customer_id = gc.guarantor_customer_id
+    WHERE gc.depth_level < 5
+)
+SELECT loan_id, borrower_id, guarantor_customer_id, depth_level
+FROM GuarantorChain
+OPTION (MAXRECURSION 5);
+
+
+-- SET 3: RETAIL RETURNS AND REFUNDS
+
+SELECT
+    p.product_id,
+    p.product_name,
+    CAST(COUNT(r.return_id) AS FLOAT) / NULLIF(COUNT(oi.order_item_id), 0) AS return_rate
+FROM products p
+LEFT JOIN order_items oi ON p.product_id = oi.product_id
+LEFT JOIN returns r ON oi.order_item_id = r.order_item_id
+GROUP BY p.product_id, p.product_name
+HAVING CAST(COUNT(r.return_id) AS FLOAT) / NULLIF(COUNT(oi.order_item_id), 0) > 0.10;
+
+SELECT DISTINCT
+    o.customer_id
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN returns r ON oi.order_item_id = r.order_item_id
+LEFT JOIN refunds rf ON r.return_id = rf.return_id
+WHERE rf.refund_id IS NULL;
+
+SELECT TOP 1
+    st.store_id,
+    st.store_name,
+    SUM(rf.refund_amount) AS total_refunds
+FROM stores st
+JOIN orders o ON st.store_id = o.store_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN returns r ON oi.order_item_id = r.order_item_id
+JOIN refunds rf ON r.return_id = rf.return_id
+GROUP BY st.store_id, st.store_name
+ORDER BY total_refunds DESC;
+
+SELECT
+    e.employee_id,
+    e.employee_name,
+    m.employee_name AS manager_name
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id;
+
+SELECT customer_id
+FROM customers
+WHERE customer_id NOT IN (SELECT customer_id FROM blacklisted_customers);
+
+SELECT c.customer_id
+FROM customers c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM blacklisted_customers bc
+    WHERE bc.customer_id = c.customer_id
+);
+
+SELECT customer_id FROM customers
+EXCEPT
+SELECT customer_id FROM blacklisted_customers;
+
+WITH RankedReturns AS (
+    SELECT
+        p.category_id,
+        p.product_id,
+        p.product_name,
+        COUNT(r.return_id) AS return_count,
+        ROW_NUMBER() OVER (PARTITION BY p.category_id ORDER BY COUNT(r.return_id) DESC) AS rn
+    FROM products p
+    LEFT JOIN order_items oi ON p.product_id = oi.product_id
+    LEFT JOIN returns r ON oi.order_item_id = r.order_item_id
+    GROUP BY p.category_id, p.product_id, p.product_name
+)
+SELECT category_id, product_id, product_name, return_count
+FROM RankedReturns
+WHERE rn <= 3;
+
+WITH MonthlyRefunds AS (
+    SELECT
+        FORMAT(refund_date, 'yyyy-MM') AS refund_month,
+        SUM(refund_amount) AS total_refund
+    FROM refunds
+    GROUP BY FORMAT(refund_date, 'yyyy-MM')
+)
+SELECT
+    refund_month,
+    total_refund,
+    total_refund - LAG(total_refund) OVER (ORDER BY refund_month) AS mom_change
+FROM MonthlyRefunds;
+
+SELECT
+    st.store_name,
+    p.category_name,
+    SUM(rf.refund_amount) AS refund_total
+FROM refunds rf
+JOIN returns r ON rf.return_id = r.return_id
+JOIN order_items oi ON r.order_item_id = oi.order_item_id
+JOIN orders o ON oi.order_id = o.order_id
+JOIN stores st ON o.store_id = st.store_id
+JOIN products p ON oi.product_id = p.product_id
+GROUP BY GROUPING SETS (
+    (st.store_name, p.category_name),
+    (st.store_name),
+    (p.category_name),
+    ()
+);
+
+WITH CategoryTree AS (
+    SELECT
+        category_id,
+        parent_category_id,
+        category_name,
+        CAST(category_name AS VARCHAR(500)) AS category_path
+    FROM categories
+    WHERE parent_category_id IS NULL
+    UNION ALL
+    SELECT
+        c.category_id,
+        c.parent_category_id,
+        c.category_name,
+        CAST(ct.category_path + ' > ' + c.category_name AS VARCHAR(500))
+    FROM categories c
+    INNER JOIN CategoryTree ct ON c.parent_category_id = ct.category_id
+)
+SELECT
+    p.product_id,
+    p.product_name,
+    ct.category_path
+FROM products p
+LEFT JOIN CategoryTree ct ON p.category_id = ct.category_id;
